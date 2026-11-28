@@ -25,7 +25,16 @@ TBD
 
 Kaggle "Quora Insincere Questions Classification", `train.csv` only. The data is not included in this repository; download it yourself after accepting the competition rules.
 
-TBD: split sizes and class balance, from `results/`.
+1,306,122 questions, 6.19% labeled insincere (`results/split_summary.json`).
+
+| Split | Questions | Insincere | Used for |
+|---|---|---|---|
+| train | 1,203,622 | 74,468 | fitting the baseline, `find_similar` |
+| val | 100,000 | 6,187 | baseline threshold and the LLM band |
+| dev | 500 | 31 | prompt changes |
+| test | 2,000 | 124 | the final table, once |
+
+Dev and test only take questions whose normalized text (lowercase, no punctuation) appears once in the file. The 505 rows with a near-duplicate stay in train.
 
 ## How it works
 

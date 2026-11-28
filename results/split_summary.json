@@ -1,0 +1,29 @@
+{
+  "rows_total": 1306122,
+  "positive_rate_total": 0.0619,
+  "near_duplicate_rows": 505,
+  "near_duplicate_groups": 199,
+  "near_duplicate_groups_with_conflicting_labels": 10,
+  "splits": {
+    "train": {
+      "rows": 1203622,
+      "positives": 74468,
+      "positive_rate": 0.0619
+    },
+    "val": {
+      "rows": 100000,
+      "positives": 6187,
+      "positive_rate": 0.0619
+    },
+    "dev": {
+      "rows": 500,
+      "positives": 31,
+      "positive_rate": 0.062
+    },
+    "test": {
+      "rows": 2000,
+      "positives": 124,
+      "positive_rate": 0.062
+    }
+  }
+}
