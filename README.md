@@ -38,7 +38,7 @@ Dev and test only take questions whose normalized text (lowercase, no punctuatio
 
 ## How it works
 
-The baseline is TF-IDF (word 1-2 grams, 300k features) plus logistic regression, fit on 1.2M questions in under a minute on a laptop CPU. Its runs are logged in `results/baseline_runs.jsonl`.
+The baseline is TF-IDF (word 1-2 grams, 300k features) plus logistic regression, fit on 1.2M questions in under a minute on a laptop CPU. No class weights; the threshold (0.28) is the one with the best F1 on val. On val that gives precision 0.613, recall 0.691, F1 0.650 (`results/baseline.json`). Every run is logged in `results/baseline_runs.jsonl`.
 
 TBD: agent tools (`get_policy`, `find_similar`), escalation rule.
 

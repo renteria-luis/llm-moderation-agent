@@ -1,0 +1,8 @@
+{
+  "class_weight": null,
+  "threshold": 0.28,
+  "val_precision": 0.6132,
+  "val_recall": 0.6908,
+  "val_f1": 0.6497,
+  "val_mean_prob": 0.0621
+}

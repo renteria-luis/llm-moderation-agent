@@ -8,14 +8,17 @@ import os
 import time
 
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, precision_score, recall_score
 
-# Insincere questions are 6% of the data, so weight them up to stop the model from ignoring them.
-CLASS_WEIGHT = 'balanced'
-THRESHOLD = 0.5
+from metrics import precision_recall_f1
+
+# No class weights: they push every probability up (mean 0.137 on val against a 0.062 base rate),
+# and the cascade needs the probability to mean "chance this is insincere". The imbalance is
+# handled by picking the threshold on val instead of using 0.5.
+CLASS_WEIGHT = None
 MODEL_PATH = 'data/models/baseline.joblib'
 
 
@@ -32,6 +35,12 @@ def score(vectorizer, clf, texts):
     return clf.predict_proba(vectorizer.transform(texts))[:, 1]
 
 
+def best_threshold(y_true, probs):
+    grid = np.round(np.arange(0.05, 0.96, 0.01), 2)
+    f1s = [precision_recall_f1(y_true, (probs >= t).astype(int))[2] for t in grid]
+    return float(grid[int(np.argmax(f1s))])
+
+
 def main():
     os.makedirs('data/models', exist_ok=True)
     start = time.time()
@@ -45,17 +54,21 @@ def main():
         df[['qid', 'target', 'baseline_prob']].to_csv(f'data/models/scores_{split}.csv', index=False)
 
     val = pd.read_csv('data/models/scores_val.csv')
-    pred = (val['baseline_prob'] >= THRESHOLD).astype(int)
+    threshold = best_threshold(val['target'], val['baseline_prob'])
+    precision, recall, f1 = precision_recall_f1(val['target'], (val['baseline_prob'] >= threshold).astype(int))
     run = {
         'class_weight': CLASS_WEIGHT,
-        'threshold': THRESHOLD,
-        'val_precision': round(precision_score(val['target'], pred), 4),
-        'val_recall': round(recall_score(val['target'], pred), 4),
-        'val_f1': round(f1_score(val['target'], pred), 4),
-        'val_mean_prob': round(val['baseline_prob'].mean(), 4),
+        'threshold': threshold,
+        'val_precision': round(precision, 4),
+        'val_recall': round(recall, 4),
+        'val_f1': round(f1, 4),
+        'val_mean_prob': round(float(val['baseline_prob'].mean()), 4),
     }
     with open('results/baseline_runs.jsonl', 'a') as f:
         f.write(json.dumps(run) + '\n')
+    # The cascade reads the threshold from here.
+    with open('results/baseline.json', 'w') as f:
+        json.dump(run, f, indent=2)
     print(run)
 
 
