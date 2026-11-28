@@ -1,0 +1,1 @@
+{"class_weight": "balanced", "threshold": 0.5, "val_precision": 0.4664, "val_recall": 0.8329, "val_f1": 0.5979, "val_mean_prob": 0.1373}

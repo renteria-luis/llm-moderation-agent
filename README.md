@@ -38,7 +38,9 @@ Dev and test only take questions whose normalized text (lowercase, no punctuatio
 
 ## How it works
 
-TBD: baseline, agent tools (`get_policy`, `find_similar`), escalation rule.
+The baseline is TF-IDF (word 1-2 grams, 300k features) plus logistic regression, fit on 1.2M questions in under a minute on a laptop CPU. Its runs are logged in `results/baseline_runs.jsonl`.
+
+TBD: agent tools (`get_policy`, `find_similar`), escalation rule.
 
 ## Key decisions
 
