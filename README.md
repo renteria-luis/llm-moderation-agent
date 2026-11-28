@@ -6,14 +6,14 @@ Built over a weekend with Claude Code. See "What I decided vs. what Claude Code 
 
 ## Results
 
-Same test set for every row. Precision, recall and F1 are for the insincere class.
+Same test set for every row. Precision, recall and F1 are for the insincere class. Reliability is the share of LLM calls that did not fail or return invalid JSON.
 
-| System | Precision | Recall | F1 (95% CI) | Cost / 1k questions | p50 latency | p95 latency | % to humans |
-|---|---|---|---|---|---|---|---|
-| Baseline (TF-IDF + logistic regression) | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| LLM without tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| Agent with tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| Full cascade | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| System | Precision | Recall | F1 (95% CI) | Cost / 1k questions | p50 latency | p95 latency | % to humans | Reliability |
+|---|---|---|---|---|---|---|---|---|
+| Baseline (TF-IDF + logistic regression) | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| LLM without tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Agent with tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Full cascade | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
 
 Every number above is generated from files in `results/`.
 
@@ -48,7 +48,9 @@ TBD
 ```bash
 conda env create -f environment.yml
 conda activate moderation-agent
-# Place train.csv in data/raw/
+# Accept the competition rules on Kaggle, then:
+kaggle competitions download -c quora-insincere-questions-classification -f train.csv -p data/raw
+unzip data/raw/train.csv.zip -d data/raw
 ```
 
 TBD: one command to rebuild the results table from cached responses.
