@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Kaggle data cannot be redistributed; splits are rebuilt from train.csv with a fixed seed
+data/
+
+# LLM response cache: contains question text from the Kaggle data
+cache/
+
+# Personal notes and assistant instructions stay local
+obsidian/
+CLAUDE.md
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Temp file conda writes while installing pip deps
+condaenv.*.requirements.txt

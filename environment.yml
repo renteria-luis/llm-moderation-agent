@@ -1,0 +1,15 @@
+name: moderation-agent
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pandas
+  - numpy
+  - scikit-learn
+  - matplotlib
+  - pytest
+  - python-dotenv
+  - pip
+  - pip:
+      # Only used to download train.csv; the LLM SDK is added in step 4 once the model is chosen.
+      - kaggle

@@ -1,0 +1,58 @@
+# llm-moderation-agent
+
+A small moderation pipeline that labels each question `allow`, `flag` or `human_review`. A cheap classifier settles the clear cases, an LLM agent with two tools handles the uncertain ones, and whatever the agent cannot settle goes to a human-review queue.
+
+Built over a weekend with Claude Code. See "What I decided vs. what Claude Code wrote" below.
+
+## Results
+
+Same test set for every row. Precision, recall and F1 are for the insincere class.
+
+| System | Precision | Recall | F1 (95% CI) | Cost / 1k questions | p50 latency | p95 latency | % to humans |
+|---|---|---|---|---|---|---|---|
+| Baseline (TF-IDF + logistic regression) | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| LLM without tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Agent with tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Full cascade | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+Every number above is generated from files in `results/`.
+
+## What it does and why
+
+TBD
+
+## Data
+
+Kaggle "Quora Insincere Questions Classification", `train.csv` only. The data is not included in this repository; download it yourself after accepting the competition rules.
+
+TBD: split sizes and class balance, from `results/`.
+
+## How it works
+
+TBD: baseline, agent tools (`get_policy`, `find_similar`), escalation rule.
+
+## Key decisions
+
+TBD
+
+## Error analysis
+
+TBD: 30 errors from the chosen system, labeled by hand.
+
+## Limitations
+
+TBD
+
+## How to run
+
+```bash
+conda env create -f environment.yml
+conda activate moderation-agent
+# Place train.csv in data/raw/
+```
+
+TBD: one command to rebuild the results table from cached responses.
+
+## What I decided vs. what Claude Code wrote
+
+TBD
