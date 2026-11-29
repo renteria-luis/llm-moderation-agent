@@ -4,6 +4,7 @@ The key comes from the GEMINI_API_KEY environment variable. There is no .env fil
 """
 import json
 import os
+import re
 import time
 
 from google import genai
@@ -51,6 +52,10 @@ def load_policy():
         return f.read()
 
 
+def violated_quotas(error_text):
+    return re.findall(r"quotaId'?\"?:\s*'?\"?([A-Za-z-]+)", error_text)
+
+
 def generate(contents, config):
     """One API call. Returns (response, seconds spent in the successful call)."""
     global _last_call
@@ -64,9 +69,11 @@ def generate(contents, config):
             response = client().models.generate_content(model=MODEL, contents=contents, config=config)
             return response, time.time() - start
         except errors.APIError as e:
-            # A spent daily quota won't come back with retries; stop the run and resume tomorrow from the cache.
-            if e.code == 429 and 'PerDay' in str(e):
-                raise QuotaExhausted(str(e)[:300])
+            # The 429 body lists every quota it touched, per-day ones included, even when only the
+            # per-minute limit was hit. Stop only when every violated quota is a daily one.
+            violated = violated_quotas(str(e))
+            if e.code == 429 and violated and all('PerDay' in q for q in violated):
+                raise QuotaExhausted(', '.join(violated))
             if e.code in (429, 500, 503) and attempt < 5:
                 time.sleep(5 * 2 ** attempt)
                 continue

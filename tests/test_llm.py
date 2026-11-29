@@ -31,3 +31,10 @@ def test_cache_calls_the_model_once(tmp_path, monkeypatch):
 def test_cost_per_1000():
     # 1M input and 1M output tokens over 1,000 questions at list price.
     assert abs(llm.cost_per_1000(1_000_000, 1_000_000, 1000) - (llm.PRICE_INPUT + llm.PRICE_OUTPUT)) < 1e-9
+
+
+def test_quota_ids_are_read_from_the_error_text():
+    body = ("{'details': [{'violations': [{'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier'}, "
+            "{'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}]}]}")
+    assert llm.violated_quotas(body) == ['GenerateRequestsPerMinutePerProjectPerModel-FreeTier',
+                                         'GenerateRequestsPerDayPerProjectPerModel-FreeTier']
