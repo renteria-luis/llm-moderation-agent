@@ -44,7 +44,9 @@ The LLM only sees the 10% of questions whose baseline probability sits closest t
 
 The LLM is `gemini-3.5-flash-lite` (free tier, temperature 0, JSON schema output). Prompts live in `prompts/`, one file per version, and every answer is cached on disk under `cache/<model>/<prompt version>/<question id>.json`.
 
-TBD: agent tools (`get_policy`, `find_similar`), escalation rule.
+`find_similar(question, k)` returns the k most similar train questions with their labels, by TF-IDF cosine similarity. Val, dev and test are never indexed.
+
+TBD: agent loop, escalation rule.
 
 ## Key decisions
 

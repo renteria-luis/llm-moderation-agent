@@ -35,3 +35,11 @@ The single-prompt version gets the full policy pasted into its prompt (`prompts/
 On the 47 dev questions inside the band (19 insincere), prompt v1 got precision 0.600, recall 0.632, F1 0.615, with no failed calls. The baseline on those same 47 questions gets F1 0.653, so the LLM alone doesn't beat it yet (`results/dev_no_tools_v1.json`). With 19 positives that gap is a couple of questions.
 
 Cost is reported at the paid list price ($0.30 per million input tokens, $2.50 per million output) from measured token counts: $0.21 per 1,000 questions sent to the LLM.
+
+## 5. Retrieval for find_similar
+
+`find_similar` uses TF-IDF cosine similarity over the 1.2M train questions, reusing the baseline's vectorizer. The index builds in under 30 seconds on CPU and needs no extra model. I passed on a sentence-embedding model because embedding 1.2M questions on a laptop CPU didn't fit the weekend.
+
+The cost shows up in the neighbors. TF-IDF matches words, not meaning: for "Why are all politicians liars?" one of the five neighbors was "Are all ISTJs Typophobic?", matched on "are all".
+
+Only train is indexed. `tests/test_retrieval.py` checks that the index has exactly as many rows as train and that 50 test questions never get themselves back.
