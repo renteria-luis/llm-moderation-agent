@@ -51,3 +51,19 @@ The agent is a hand-written loop in `src/agent.py`: call the model with both too
 On the 47 dev band questions, agent v1 got precision 0.619, recall 0.684, F1 0.650, against 0.615 for the single prompt and 0.653 for the baseline. It made 2.26 API calls per question on average, p50 latency 1.42 s, and $0.61 per 1,000 questions at list price, about three times the single prompt (`results/dev_agent_v1.json`).
 
 I didn't write a v2 prompt. Of the 14 dev questions the agent got wrong, several look mislabeled to me: "Does Maxine Waters deserve the death threats she is getting?" and "Why did the India terrorist regime kidnapped a Pakistan citizen...?" are labeled sincere. Tuning a prompt to flip two or three of 19 positives would be fitting noise in dev.
+
+## 7. When a question goes to a human
+
+A band question goes to a human reviewer when the agent disagrees with the baseline and its confidence is 0.85 or lower. A failed LLM call also goes to a human. I picked the rule on the 47 dev band questions (`results/escalation_dev.json`):
+
+| Rule | Sent to humans | Agent errors caught (of 14) |
+|---|---|---|
+| confidence <= 0.85 | 22 | 9 |
+| confidence < 0.85 | 4 | 2 |
+| disagrees with baseline | 21 | 9 |
+| disagrees and confidence <= 0.85 | 12 | 7 |
+| disagrees and confidence <= 0.9 | 16 | 8 |
+
+The model's confidence only took six values on dev, from 0.8 to 1.0, and 18 of 47 answers said 0.85. A cutoff on confidence alone either sends almost nothing or almost half the band. Two different models disagreeing is a better hint that a question is hard, and combining both catches half the errors while sending about a quarter of the band.
+
+For scoring, a question sent to a human counts as decided correctly. That assumes reviewers agree with the Kaggle label, which the dev errors already put in doubt, so the human-review row is an upper bound.
