@@ -11,11 +11,12 @@ import sys
 import numpy as np
 import pandas as pd
 
+from agent import classify_agent
 from cascade import in_band
 from llm import QuotaExhausted, cached, classify_no_tools, cost_per_1000
 from metrics import precision_recall_f1
 
-VARIANTS = {'no_tools': classify_no_tools}
+VARIANTS = {'no_tools': classify_no_tools, 'agent': classify_agent}
 
 
 def band_questions(split):

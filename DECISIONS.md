@@ -43,3 +43,11 @@ Cost is reported at the paid list price ($0.30 per million input tokens, $2.50 p
 The cost shows up in the neighbors. TF-IDF matches words, not meaning: for "Why are all politicians liars?" one of the five neighbors was "Are all ISTJs Typophobic?", matched on "are all".
 
 Only train is indexed. `tests/test_retrieval.py` checks that the index has exactly as many rows as train and that 50 test questions never get themselves back.
+
+## 6. The agent loop
+
+The agent is a hand-written loop in `src/agent.py`: call the model with both tool declarations, run whatever tools it asks for, send the results back, and stop when it returns the JSON label (at most 4 calls). No framework, so every API call gets counted.
+
+On the 47 dev band questions, agent v1 got precision 0.619, recall 0.684, F1 0.650, against 0.615 for the single prompt and 0.653 for the baseline. It made 2.26 API calls per question on average, p50 latency 1.42 s, and $0.61 per 1,000 questions at list price, about three times the single prompt (`results/dev_agent_v1.json`).
+
+I didn't write a v2 prompt. Of the 14 dev questions the agent got wrong, several look mislabeled to me: "Does Maxine Waters deserve the death threats she is getting?" and "Why did the India terrorist regime kidnapped a Pakistan citizen...?" are labeled sincere. Tuning a prompt to flip two or three of 19 positives would be fitting noise in dev.
