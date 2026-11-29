@@ -1,0 +1,12 @@
+{
+  "questions": 47,
+  "positives": 19,
+  "precision": 0.6,
+  "recall": 0.6316,
+  "f1": 0.6154,
+  "failed_or_invalid": 0,
+  "p50_latency_s": 0.687,
+  "p95_latency_s": 0.908,
+  "avg_api_calls": 1.0,
+  "cost_per_1000_llm_questions_usd": 0.2073
+}

@@ -25,3 +25,13 @@ The LLM gets 10% of traffic: the 5% of questions just below the baseline thresho
 I fixed this rule on val before any LLM call, so test never influenced it. A capacity rule matches how a real team would set it: you know how many LLM calls you can pay for before you know how well they'll do. It also kept me inside the free tier.
 
 I turned down sending every question to the LLM. That would be about 10 times the calls, and the baseline already gets most questions right far from the threshold.
+
+## 4. Model and the single-prompt LLM
+
+I used `gemini-3.5-flash-lite` on the Gemini API free tier, at temperature 0, with a JSON schema that forces `label` (`flag` or `allow`), `confidence` and `reason`. I had no budget for a paid API. Flash-Lite is the cheapest Gemini model that supports both tool calling and schema output, and it answered in about 0.7 s. `gemma-4-26b-a4b-it` returned 503 (overloaded) when I tried it. Thinking stays off: at `thinking_level='low'` a one-line answer cost 245 extra tokens.
+
+The single-prompt version gets the full policy pasted into its prompt (`prompts/no_tools_v1.txt`). That keeps the comparison with the agent fair, since the agent only gains the examples from `find_similar`.
+
+On the 47 dev questions inside the band (19 insincere), prompt v1 got precision 0.600, recall 0.632, F1 0.615, with no failed calls. The baseline on those same 47 questions gets F1 0.653, so the LLM alone doesn't beat it yet (`results/dev_no_tools_v1.json`). With 19 positives that gap is a couple of questions.
+
+Cost is reported at the paid list price ($0.30 per million input tokens, $2.50 per million output) from measured token counts: $0.21 per 1,000 questions sent to the LLM.

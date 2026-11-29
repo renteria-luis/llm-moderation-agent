@@ -8,10 +8,10 @@ dependencies:
   - scikit-learn
   - matplotlib
   - pytest
-  - python-dotenv
   - pip
   - pip:
-      # Only used to download train.csv; the LLM SDK is added in step 4 once the model is chosen.
+      - google-genai
+      # Only used to download train.csv
       - kaggle
       # kaggle imports six but does not declare it
       - six

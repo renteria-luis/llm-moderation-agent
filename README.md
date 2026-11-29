@@ -42,6 +42,8 @@ The baseline is TF-IDF (word 1-2 grams, 300k features) plus logistic regression,
 
 The LLM only sees the 10% of questions whose baseline probability sits closest to the threshold. On val that band holds 3,376 of the baseline's 4,609 errors (`results/band.json`).
 
+The LLM is `gemini-3.5-flash-lite` (free tier, temperature 0, JSON schema output). Prompts live in `prompts/`, one file per version, and every answer is cached on disk under `cache/<model>/<prompt version>/<question id>.json`.
+
 TBD: agent tools (`get_policy`, `find_similar`), escalation rule.
 
 ## Key decisions
@@ -61,6 +63,7 @@ TBD
 ```bash
 conda env create -f environment.yml
 conda activate moderation-agent
+export GEMINI_API_KEY=...   # free tier key from Google AI Studio
 # Accept the competition rules on Kaggle, then:
 kaggle competitions download -c quora-insincere-questions-classification -f train.csv -p data/raw
 unzip data/raw/train.csv.zip -d data/raw
