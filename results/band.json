@@ -1,0 +1,10 @@
+{
+  "llm_share": 0.1,
+  "threshold": 0.28,
+  "lo": 0.1032,
+  "hi": 0.7912,
+  "val_share_in_band": 0.1,
+  "val_positive_rate_in_band": 0.3758,
+  "val_baseline_errors": 4609,
+  "val_baseline_errors_in_band": 3376
+}
