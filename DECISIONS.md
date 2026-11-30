@@ -72,10 +72,28 @@ For scoring, a question sent to a human counts as decided correctly. That assume
 
 Test ran once, with the band from val and the human rule from dev already fixed. Full table in `results/results_table.md`.
 
-The LLM band helped: the cascade with the single prompt reached F1 0.702 against 0.619 for the baseline alone. The agent with tools reached 0.678, below the single prompt. The paired bootstrap puts agent minus single prompt at -0.024 (95% CI -0.061 to 0.012), so test can't separate them either way. On dev the order was the reverse (0.650 vs 0.615 on the band), and I had picked the agent for the human-review row based on that. 19 dev positives were too few to rank two prompts that close.
+With the single prompt, the cascade reached F1 0.702 against 0.619 for the baseline alone. The agent with tools reached 0.678, below the single prompt. The paired bootstrap puts agent minus single prompt at -0.024 (95% CI -0.061 to 0.012), so test can't separate them either way. On dev the order was the reverse (0.650 vs 0.615 on the band), and I had picked the agent for the human-review row based on that. 19 dev positives were too few to rank two prompts that close.
 
 I kept the agent in the human-review row anyway. Switching to the single prompt after seeing test would be picking the system on test.
 
-Both runs on the 192 band questions finished with 1 failed call for the single prompt and 2 for the agent. The agent run hit the free tier's daily request cap (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) at question 61 and finished after the reset; the cache kept the first 61 answers.
+Both runs on the 192 band questions finished with 1 failed call for the single prompt and 2 for the agent. The agent run hit the free tier's daily request cap (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) at question 61 on Sunday morning. The cache kept those 61 answers, and the rest ran after the reset at midnight Pacific.
 
-Per-question files (`results/test_predictions.csv`, `results/error_sample.csv`) stay out of git because they carry Kaggle labels or question text. `python src/evaluate.py` rebuilds them from the local data and cache.
+Per-question files (`results/test_predictions.csv`, `results/error_sample.csv`) stay out of git because they carry Kaggle labels or question text. `python src/evaluate.py` and `python src/error_analysis.py sample` rebuild them from the local data and cache.
+
+## 9. Error analysis
+
+I sampled 30 of the full cascade's 54 automated test errors: 15 decided by the agent and 15 by the baseline, so each layer gets the same number of reads. Each question got one cause:
+
+- label noise: the Kaggle label looks wrong under `prompts/policy.md`
+- policy ambiguity: either label is defensible
+- missing context: the answer depends on a fact the text doesn't give
+- sarcasm or tone: the insincerity is in how it's said, not in the words
+- model error: the label looks right and the system should have gotten it
+
+Claude Code made the first pass. The counts: 11 label noise, 9 policy ambiguity, 6 model error, 3 sarcasm or tone, 1 missing context (`results/error_analysis_summary.json`). Only 6 of the 30 are clear system mistakes, and 5 of those are the baseline's.
+
+What I'd change next, in this order:
+
+1. Relabel the disputed test questions with two reviewers. Until then, a better prompt and a lucky one look the same on this test set.
+2. Narrow the "isn't grounded in reality" line in the policy. The agent used it to flag honest ignorance, like asking whether Britons hunt coyotes. That would be prompt v2, checked on a fresh, larger dev set.
+3. Give the baseline character n-grams or a small embedding model. It misses insults in rare words ("gobby", "putrid") that word TF-IDF has little data on.

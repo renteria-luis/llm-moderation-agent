@@ -65,7 +65,7 @@ The agent (`src/agent.py`) is a plain loop: the model gets the question and two 
 
 A band question goes to a human when the agent disagrees with the baseline and its confidence is 0.85 or lower, or when the LLM call failed. The rule was picked on dev (`results/escalation_dev.json`) before the test run.
 
-## Key decisions
+## Decisions
 
 Full reasoning and the numbers behind each one are in [DECISIONS.md](DECISIONS.md).
 
