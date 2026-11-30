@@ -67,3 +67,15 @@ A band question goes to a human reviewer when the agent disagrees with the basel
 The model's confidence only took six values on dev, from 0.8 to 1.0, and 18 of 47 answers said 0.85. A cutoff on confidence alone either sends almost nothing or almost half the band. Two different models disagreeing is a better hint that a question is hard, and combining both catches half the errors while sending about a quarter of the band.
 
 For scoring, a question sent to a human counts as decided correctly. That assumes reviewers agree with the Kaggle label, which the dev errors already put in doubt, so the human-review row is an upper bound.
+
+## 8. The test run
+
+Test ran once, with the band from val and the human rule from dev already fixed. Full table in `results/results_table.md`.
+
+The LLM band helped: the cascade with the single prompt reached F1 0.702 against 0.619 for the baseline alone. The agent with tools reached 0.678, below the single prompt. The paired bootstrap puts agent minus single prompt at -0.024 (95% CI -0.061 to 0.012), so test can't separate them either way. On dev the order was the reverse (0.650 vs 0.615 on the band), and I had picked the agent for the human-review row based on that. 19 dev positives were too few to rank two prompts that close.
+
+I kept the agent in the human-review row anyway. Switching to the single prompt after seeing test would be picking the system on test.
+
+Both runs on the 192 band questions finished with 1 failed call for the single prompt and 2 for the agent. The agent run hit the free tier's daily request cap (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) at question 61 and finished after the reset; the cache kept the first 61 answers.
+
+Per-question files (`results/test_predictions.csv`, `results/error_sample.csv`) stay out of git because they carry Kaggle labels or question text. `python src/evaluate.py` rebuilds them from the local data and cache.

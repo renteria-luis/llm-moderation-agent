@@ -6,16 +6,21 @@ Built over a weekend with Claude Code. See "What I decided vs. what Claude Code 
 
 ## Results
 
-Same test set for every row. Precision, recall and F1 are for the insincere class. Reliability is the share of LLM calls that did not fail or return invalid JSON.
+2,000 test questions (124 insincere), the same ones for every row. Precision, recall and F1 are for the insincere class. The LLM only sees the 192 test questions (9.6%) in the uncertain band. Cost uses the Gemini paid list price, though the runs used the free tier. Latency is per question and leaves out rate-limit waits. LLM reliability is the share of LLM calls that returned a valid label.
 
-| System | Precision | Recall | F1 (95% CI) | Cost / 1k questions | p50 latency | p95 latency | % to humans | Reliability |
-|---|---|---|---|---|---|---|---|---|
-| Baseline (TF-IDF + logistic regression) | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| LLM without tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| Agent with tools | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| Full cascade | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| System | Precision | Recall | F1 (95% CI) | Cost / 1k questions | p50 latency | p95 latency | % to LLM | % to humans | LLM reliability |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline (TF-IDF + logistic regression) | 0.576 | 0.669 | 0.619 (0.547-0.685) | $0.0000 | 0.2 ms | 0.3 ms | 0.0% | 0.0% | - |
+| Cascade: baseline + LLM without tools | 0.702 | 0.702 | 0.702 (0.633-0.764) | $0.0196 | 0.2 ms | 660 ms | 9.6% | 0.0% | 99.5% |
+| Cascade: baseline + agent with tools | 0.704 | 0.653 | 0.678 (0.605-0.743) | $0.0566 | 0.2 ms | 1,435 ms | 9.6% | 0.0% | 99.0% |
+| Cascade: baseline + agent + human review | 0.782 | 0.782 | 0.782 (0.722-0.836) | $0.0566 | 0.2 ms | 1,435 ms | 9.6% | 2.8% | 99.0% |
 
-Every number above is generated from files in `results/`.
+Table from `results/results_table.md`, paired bootstrap from `results/results.json`.
+
+- Sending the band to the LLM without tools lifts F1 from 0.619 to 0.702 for $0.0196 per 1,000 questions.
+- The agent with tools did worse than the single prompt on test: -0.024 F1, 95% CI -0.061 to 0.012 (paired bootstrap). On dev it had been ahead, 0.650 to 0.615 on the band. With 19 dev positives that ranking didn't hold.
+- Agent cascade minus baseline: +0.058 F1, 95% CI -0.006 to 0.124. 3.8% of resamples show no gain.
+- The human-review row sends 56 questions (2.8% of traffic, 29% of the band) to a person and counts them as correct. That assumes reviewers always agree with the Kaggle label, so 0.782 is an upper bound.
 
 ## What it does and why
 
@@ -46,7 +51,9 @@ The LLM is `gemini-3.5-flash-lite` (free tier, temperature 0, JSON schema output
 
 `find_similar(question, k)` returns the k most similar train questions with their labels, by TF-IDF cosine similarity. Val, dev and test are never indexed.
 
-TBD: agent loop, escalation rule.
+The agent (`src/agent.py`) is a plain loop: the model gets the question and two tool declarations, `get_policy()` and `find_similar(question, k)`. My code runs whatever tool it asks for, sends the result back, and stops when the model returns a JSON label, or after 4 calls. On test it averaged 2.17 calls per question.
+
+A band question goes to a human when the agent disagrees with the baseline and its confidence is 0.85 or lower, or when the LLM call failed. The rule was picked on dev (`results/escalation_dev.json`) before the test run.
 
 ## Key decisions
 

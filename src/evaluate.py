@@ -99,12 +99,13 @@ def system_row(name, df, decision, latency_s, llm_mask=None):
     low, high = bootstrap_f1_ci(target, pred)
     if llm_mask is None:
         llm_mask = np.zeros(len(df), dtype=bool)
-        cost, reliability = 0.0, None
+        cost, reliability, calls = 0.0, None, None
     else:
         sent = df[llm_mask]
         # Cost is spread over every question, since the baseline settles the other 90% for free.
         cost = cost_per_1000(sent['llm_input_tokens'].sum(), sent['llm_output_tokens'].sum(), len(df))
         reliability = 1 - float(sent['llm_error'].notna().mean())
+        calls = float(sent['llm_api_calls'].mean())
     return {
         'system': name,
         'precision': round(precision, 3),
@@ -117,7 +118,14 @@ def system_row(name, df, decision, latency_s, llm_mask=None):
         'share_to_llm': round(float(llm_mask.mean()), 4),
         'share_to_humans': round(float((np.asarray(decision) == 'human_review').mean()), 4),
         'llm_reliability': None if reliability is None else round(reliability, 4),
+        'api_calls_per_llm_question': None if calls is None else round(calls, 2),
     }
+
+
+def ms(seconds):
+    # Baseline latencies are fractions of a millisecond; LLM ones are over a second.
+    value = 1000 * seconds
+    return f'{value:.1f} ms' if value < 100 else f'{value:,.0f} ms'
 
 
 def test_band_cached(test, lo, hi):
@@ -188,7 +196,7 @@ def main():
     for r in rows:
         reliability = '-' if r['llm_reliability'] is None else f"{100 * r['llm_reliability']:.1f}%"
         lines.append(f"| {r['system']} | {r['precision']:.3f} | {r['recall']:.3f} | {r['f1']:.3f} ({r['f1_ci_95'][0]:.3f}-{r['f1_ci_95'][1]:.3f}) | "
-                     f"${r['cost_per_1000_usd']:.4f} | {1000 * r['p50_latency_s']:.1f} ms | {1000 * r['p95_latency_s']:.0f} ms | "
+                     f"${r['cost_per_1000_usd']:.4f} | {ms(r['p50_latency_s'])} | {ms(r['p95_latency_s'])} | "
                      f"{100 * r['share_to_llm']:.1f}% | {100 * r['share_to_humans']:.1f}% | {reliability} |")
     with open('results/results_table.md', 'w') as f:
         f.write('\n'.join(lines) + '\n')

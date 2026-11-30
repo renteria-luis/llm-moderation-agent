@@ -20,3 +20,7 @@ __pycache__/
 
 # Temp file conda writes while installing pip deps
 condaenv.*.requirements.txt
+
+# Per-question outputs carry Kaggle labels or question text
+results/test_predictions.csv
+results/error_sample.csv

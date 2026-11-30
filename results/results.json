@@ -1,0 +1,127 @@
+{
+  "test_questions": 2000,
+  "test_positives": 124,
+  "band_questions": 192,
+  "band_positives": 73,
+  "systems": [
+    {
+      "system": "Baseline (TF-IDF + logistic regression)",
+      "precision": 0.576,
+      "recall": 0.669,
+      "f1": 0.619,
+      "f1_ci_95": [
+        0.547,
+        0.685
+      ],
+      "cost_per_1000_usd": 0.0,
+      "p50_latency_s": 0.0002,
+      "p95_latency_s": 0.0003,
+      "share_to_llm": 0.0,
+      "share_to_humans": 0.0,
+      "llm_reliability": null,
+      "api_calls_per_llm_question": null
+    },
+    {
+      "system": "Cascade: baseline + LLM without tools",
+      "precision": 0.702,
+      "recall": 0.702,
+      "f1": 0.702,
+      "f1_ci_95": [
+        0.633,
+        0.764
+      ],
+      "cost_per_1000_usd": 0.0196,
+      "p50_latency_s": 0.0002,
+      "p95_latency_s": 0.6603,
+      "share_to_llm": 0.096,
+      "share_to_humans": 0.0,
+      "llm_reliability": 0.9948,
+      "api_calls_per_llm_question": 1.0
+    },
+    {
+      "system": "Cascade: baseline + agent with tools",
+      "precision": 0.704,
+      "recall": 0.653,
+      "f1": 0.678,
+      "f1_ci_95": [
+        0.605,
+        0.743
+      ],
+      "cost_per_1000_usd": 0.0566,
+      "p50_latency_s": 0.0002,
+      "p95_latency_s": 1.4347,
+      "share_to_llm": 0.096,
+      "share_to_humans": 0.0,
+      "llm_reliability": 0.9896,
+      "api_calls_per_llm_question": 2.17
+    },
+    {
+      "system": "Cascade: baseline + agent + human review",
+      "precision": 0.782,
+      "recall": 0.782,
+      "f1": 0.782,
+      "f1_ci_95": [
+        0.722,
+        0.836
+      ],
+      "cost_per_1000_usd": 0.0566,
+      "p50_latency_s": 0.0002,
+      "p95_latency_s": 1.4347,
+      "share_to_llm": 0.096,
+      "share_to_humans": 0.028,
+      "llm_reliability": 0.9896,
+      "api_calls_per_llm_question": 2.17
+    }
+  ],
+  "band_only": {
+    "baseline": {
+      "precision": 0.5,
+      "recall": 0.712,
+      "f1": 0.588
+    },
+    "no_tools": {
+      "precision": 0.667,
+      "recall": 0.767,
+      "f1": 0.713
+    },
+    "agent": {
+      "precision": 0.667,
+      "recall": 0.685,
+      "f1": 0.676
+    }
+  },
+  "paired_bootstrap": {
+    "cascade_agent minus baseline (all test)": {
+      "f1_diff": 0.058,
+      "ci_95": [
+        -0.006,
+        0.124
+      ],
+      "share_not_better": 0.038
+    },
+    "cascade_agent minus cascade_no_tools (all test)": {
+      "f1_diff": -0.024,
+      "ci_95": [
+        -0.061,
+        0.012
+      ],
+      "share_not_better": 0.895
+    },
+    "agent minus no_tools (band only)": {
+      "f1_diff": -0.038,
+      "ci_95": [
+        -0.104,
+        0.023
+      ],
+      "share_not_better": 0.891
+    },
+    "agent minus baseline (band only)": {
+      "f1_diff": 0.088,
+      "ci_95": [
+        -0.017,
+        0.195
+      ],
+      "share_not_better": 0.057
+    }
+  }
+}
