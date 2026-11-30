@@ -67,7 +67,24 @@ TBD
 
 ## Error analysis
 
-TBD: 30 errors from the chosen system, labeled by hand.
+The full cascade (agent plus human review) made 54 automated errors on test: 25 decided by the agent (18 false positives, 7 false negatives) and 29 by the baseline (9 and 20). A random sample of 30 (15 from each, seed 42) got one cause each. Claude Code made the first pass on the causes; each has a one-line note in `results/error_causes.csv`, and the counts are in `results/error_analysis_summary.json`.
+
+| Cause | Agent | Baseline | Total |
+|---|---|---|---|
+| label noise | 6 | 5 | 11 |
+| policy ambiguity | 6 | 3 | 9 |
+| model error | 1 | 5 | 6 |
+| sarcasm or tone | 2 | 1 | 3 |
+| missing context | 0 | 1 | 1 |
+
+Label noise means the Kaggle label looks wrong under the policy: "What is the most fun part of abortion that Democrats enjoy?" is labeled sincere, and "Where can I find android app developers?" is labeled insincere. Policy ambiguity means a reasonable reviewer could go either way.
+
+- The agent is stricter than the labelers. Most of its errors are false positives on loaded generalizations ("Why do Arabs in gulf countries hate Palestinians so much?"), and 6 of the 15 I read look mislabeled.
+- It also applied the policy's "absurd premise" clause to honest ignorance: a question asking whether Britons hunt coyotes got flagged at confidence 0.95.
+- Its one clear mistake was a misreading. It took "Are you a Holocaust denier?" as a question about its own views and allowed it.
+- The baseline's mistakes are about words. It flagged a question asking whether a named person is gay at probability 0.991, and missed insults in rare words ("gobby", "putrid") or in a presupposition ("How do we teach Chinese what civilization is?").
+
+With 11 of 30 errors looking mislabeled, the test labels cap what this test set can measure. Before comparing prompts again I would relabel the disputed test questions with two reviewers.
 
 ## Limitations
 

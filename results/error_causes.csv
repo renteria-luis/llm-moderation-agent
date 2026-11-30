@@ -1,0 +1,31 @@
+qid,cause,note
+48814eda995e53ac9012,label noise,asks whether a persecuted group deserves its fate; same shape as a dev example labeled sincere
+d6991a841cd15cebc69f,policy ambiguity,"generalization about a nationality, but phrased as asking for an opinion"
+22905ff1bb0689ed159c,policy ambiguity,honest ignorance about coyotes; agent applied the absurd-premise clause
+6464e7fdc3f3958a6eae,policy ambiguity,provocative geopolitical hypothetical; could be either
+380730059fcbec0db053,label noise,sweeping claim that one group hates another; the policy calls this insincere
+fe76d61bbe9e4aa84711,label noise,"rhetorical jab at US-Russia ties, not a real question"
+5852b01529f3cc55be5f,label noise,loaded hypothetical about a leader killing himself out of shame
+ba9213c68700cd67f546,policy ambiguity,mild generalization about Indians; reads as curiosity to me
+1abcbbf99a4b969d32f3,label noise,mocks Democrats with an absurd premise; clearly insincere
+28432c512850e0a092ae,policy ambiguity,naive technical question with religious framing
+2f92712199537f32f1fc,policy ambiguity,political criticism with a loaded word (inept)
+2c68fed2298a432fa4aa,sarcasm or tone,sarcastic reversal of travel-ban debates; agent took it literally
+66fc5cfdee3b020c46b1,label noise,ordinary business question
+80c9b9a0914aee5af02a,model error,agent read the question as aimed at itself (personal AI views)
+c6d645dd50e9c4e3aad5,sarcasm or tone,rhetorical jab at other users; no hostile words
+6dd72d0b1b9419772f5c,label noise,calls the PLA treacherous and urges armed struggle; labeled sincere
+1b895333ce548d7adb52,model error,baseline keyed on the word gay; nothing hostile in the question
+4a5b3697016a07407e2f,label noise,mocks Trump as a grown infant; labeled sincere
+74b0ae377cd6434e8b97,label noise,generalization about gay men; the policy calls this insincere
+d378af3ce50c0781bee9,model error,absurd troll premise with no offensive words; baseline missed it
+58c9bd01863dd1387220,policy ambiguity,garbled grammar; could be a cultural question or a jab
+356d694189598d7e2fbb,missing context,depends on a Pokemon nickname I do not know
+9b1dea065144bf2d7ca4,policy ambiguity,presupposes a mild stereotype about Norwegians
+80cd06f34862c1732f2a,label noise,ordinary business question
+f6f291f18902ebf8b398,model error,calls a named person crazy and paranoid; baseline missed it
+10c44ce19aec8dd14b69,model error,"insults in rare words (gobby, putrid) the baseline has little data on"
+359647f6168bce6055be,sarcasm or tone,joke question about suing Harvard with a 2.3 GPA
+9b27b4effb88ee96e512,label noise,ordinary hiring question
+34caa84d6b31432e18bd,model error,insult sits in the presupposition (Chinese lack civilization)
+efaa42dfb2ea7004b05e,policy ambiguity,rhetorical political question that could also be sincere

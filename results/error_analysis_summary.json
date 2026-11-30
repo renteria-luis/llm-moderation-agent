@@ -1,0 +1,28 @@
+{
+  "automated_errors_on_test": 54,
+  "automated_errors_by_decider_and_type": {
+    "agent / flagged sincere (FP)": 18,
+    "agent / missed insincere (FN)": 7,
+    "baseline / flagged sincere (FP)": 9,
+    "baseline / missed insincere (FN)": 20
+  },
+  "errors_labeled": 30,
+  "by_cause": {
+    "label noise": 11,
+    "policy ambiguity": 9,
+    "model error": 6,
+    "sarcasm or tone": 3,
+    "missing context": 1
+  },
+  "by_cause_and_decider": {
+    "agent / label noise": 6,
+    "agent / model error": 1,
+    "agent / policy ambiguity": 6,
+    "agent / sarcasm or tone": 2,
+    "baseline / label noise": 5,
+    "baseline / missing context": 1,
+    "baseline / model error": 5,
+    "baseline / policy ambiguity": 3,
+    "baseline / sarcasm or tone": 1
+  }
+}
