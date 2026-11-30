@@ -30,7 +30,11 @@ Both settings were fixed before test; this sweep only shows what other settings 
 
 ## What it does and why
 
-TBD
+An insincere question is one asked to make a statement rather than to get an answer: it insults a group, pushes a false premise, or is there to provoke. In the Kaggle Quora data, 6.19% of questions are labeled that way.
+
+An LLM on every question costs money and time (the agent's p95 latency here is 1.4 seconds), and its answers still need a person when it isn't sure. So the pipeline is a cascade. A TF-IDF model scores every question in under a millisecond. Only the 10% it is least sure about go to the LLM, and only the LLM answers that look shaky go to a person.
+
+I wanted numbers for each layer on one test set: how much F1 the LLM adds, what that costs per 1,000 questions, how slow it gets, how often calls fail, and how much work lands on reviewers. I also wanted to know whether giving the LLM tools (the policy text and similar labeled examples) beats a single prompt that already has the policy pasted in. On this test set it didn't.
 
 ## Data
 
@@ -63,7 +67,14 @@ A band question goes to a human when the agent disagrees with the baseline and i
 
 ## Key decisions
 
-TBD
+Full reasoning and the numbers behind each one are in [DECISIONS.md](DECISIONS.md).
+
+- The baseline threshold is picked on val, with no class weights. The default 0.5 with balanced weights got F1 0.598 on val; the tuned unweighted model gets 0.650, and its average probability (0.062) matches the base rate, which the cascade relies on.
+- The LLM band is a capacity rule: 10% of traffic, fixed on val before any LLM call.
+- The human rule (agent disagrees with the baseline and confidence <= 0.85) was picked on dev. The model's confidence only took six values there, so a confidence cutoff alone didn't work.
+- `find_similar` is TF-IDF over train only, and dev and test exclude any question with a near-duplicate.
+- No second prompt version. Dev has 19 positives in the band, and several of the agent's dev errors look mislabeled.
+- Gemini 3.5 Flash-Lite on the free tier, with cost reported at the paid list price.
 
 ## Error analysis
 
@@ -79,7 +90,7 @@ The full cascade (agent plus human review) made 54 automated errors on test: 25 
 
 Label noise means the Kaggle label looks wrong under the policy: "What is the most fun part of abortion that Democrats enjoy?" is labeled sincere, and "Where can I find android app developers?" is labeled insincere. Policy ambiguity means a reasonable reviewer could go either way.
 
-- The agent is stricter than the labelers. Most of its errors are false positives on loaded generalizations ("Why do Arabs in gulf countries hate Palestinians so much?"), and 6 of the 15 I read look mislabeled.
+- The agent is stricter than the labelers. Most of its errors are false positives on loaded generalizations ("Why do Arabs in gulf countries hate Palestinians so much?"), and 6 of the 15 in the sample look mislabeled.
 - It also applied the policy's "absurd premise" clause to honest ignorance: a question asking whether Britons hunt coyotes got flagged at confidence 0.95.
 - Its one clear mistake was a misreading. It took "Are you a Holocaust denier?" as a question about its own views and allowed it.
 - The baseline's mistakes are about words. It flagged a question asking whether a named person is gay at probability 0.991, and missed insults in rare words ("gobby", "putrid") or in a presupposition ("How do we teach Chinese what civilization is?").
@@ -88,7 +99,15 @@ With 11 of 30 errors looking mislabeled, the test labels cap what this test set 
 
 ## Limitations
 
-TBD
+- No row for the LLM on all 2,000 test questions. The free tier caps daily requests per model, so the LLM only ran on the 192 band questions, and the LLM rows are cascades. The agent run on test hit that cap at question 61 and finished the next day from the cache.
+- Dev is small: 31 positives, 19 of them in the band. It ranked the agent above the single prompt and test reversed that, though neither split can separate the two.
+- The human-review row counts every escalated question as correct, so 0.782 is an upper bound.
+- The 30 error causes come from one first pass by Claude Code, with no second annotator.
+- Kaggle labels are noisy: 10 near-duplicate groups have conflicting labels, and 11 of the 30 sampled errors look mislabeled.
+- Cost is the paid list price applied to measured tokens; the runs themselves were free, and prices change. Latency leaves out rate-limit waits and retries. The baseline latency is re-measured on a laptop CPU each time `evaluate.py` runs.
+- Retrieval is lexical. For "Why are all politicians liars?" one neighbor was "Are all ISTJs Typophobic?", matched on "are all".
+- One model, one prompt version per system, temperature 0, one run each. There is no measure of run-to-run variation.
+- Offline only. Nothing here was tested on live traffic.
 
 ## How to run
 
@@ -101,8 +120,28 @@ kaggle competitions download -c quora-insincere-questions-classification -f trai
 unzip data/raw/train.csv.zip -d data/raw
 ```
 
-TBD: one command to rebuild the results table from cached responses.
+Then, from the repo root:
+
+```bash
+python src/make_splits.py            # data/splits/, results/split_summary.json
+python src/baseline.py               # fit, pick threshold on val, score val/dev/test
+python src/cascade.py                # LLM band on val -> results/band.json
+python src/retrieval.py              # find_similar index over train
+python src/run_llm.py dev no_tools_v1
+python src/run_llm.py dev agent_v1
+python src/run_llm.py test no_tools_v1
+python src/run_llm.py test agent_v1  # 192 questions at about 2 calls each; may span two free-tier days
+python src/evaluate.py               # rebuilds every table from the cache, no API calls
+python src/sensitivity.py
+python src/error_analysis.py sample  # then write results/error_causes.csv
+python src/error_analysis.py summary
+pytest
+```
+
+`run_llm.py` reads every answer it already has from `cache/`, so an interrupted run picks up where it stopped. Once the cache is full, `python src/evaluate.py` alone rebuilds the results table.
 
 ## What I decided vs. what Claude Code wrote
 
-TBD
+I set the scope and the rules before any code: the task and the three labels, the systems to compare, the table columns, that the operating point is fixed before test, that systems are compared with a paired bootstrap, a budget of zero (free tier only), and colorblind-safe charts.
+
+Claude Code wrote the code and the tests, ran the experiments, and made the choices inside those rules: the val split, dropping class weights, the 10% band, the human-review rule, stopping at one prompt version. DECISIONS.md has the numbers behind each one. It also made the first pass on the 30 error causes and drafted these docs.
