@@ -1,0 +1,19 @@
+sweep,variant,x,f1,share_to_humans
+llm_share,no tools,0.0,0.6194,
+llm_share,agent,0.0,0.6194,
+llm_share,no tools,0.02,0.654,
+llm_share,agent,0.02,0.6486,
+llm_share,no tools,0.04,0.6614,
+llm_share,agent,0.04,0.6478,
+llm_share,no tools,0.06,0.6798,
+llm_share,agent,0.06,0.6586,
+llm_share,no tools,0.08,0.6855,
+llm_share,agent,0.08,0.6583,
+llm_share,no tools,0.1,0.7016,
+llm_share,agent,0.1,0.6778,
+human_cutoff,agent,0.0,0.6833,0.001
+human_cutoff,agent,0.8,0.6996,0.0055
+human_cutoff,agent,0.85,0.7823,0.028
+human_cutoff,agent,0.9,0.7823,0.03
+human_cutoff,agent,0.95,0.7886,0.0365
+human_cutoff,agent,1.0,0.7918,0.0385

@@ -22,6 +22,12 @@ Table from `results/results_table.md`, paired bootstrap from `results/results.js
 - Agent cascade minus baseline: +0.058 F1, 95% CI -0.006 to 0.124. 3.8% of resamples show no gain.
 - The human-review row sends 56 questions (2.8% of traffic, 29% of the band) to a person and counts them as correct. That assumes reviewers always agree with the Kaggle label, so 0.782 is an upper bound.
 
+### What if the operating point moved
+
+![F1 on test as the LLM band and the human cutoff move](results/sensitivity.png)
+
+Both settings were fixed before test; this sweep only shows what other settings would have given (`results/sensitivity.csv`). Each step of band width adds F1 for the single prompt, from 0.619 with no band to 0.702 at 10%. The agent curve stays below it at every width above zero. For humans, moving the cutoff from 0.80 to 0.85 takes the share sent to people from 0.55% to 2.8% and F1 from 0.700 to 0.782, because the model wrote 0.85 on so many answers. Above 0.85 the gains are small: 3.85% to humans for 0.792.
+
 ## What it does and why
 
 TBD
